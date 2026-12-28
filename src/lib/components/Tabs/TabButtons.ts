@@ -17,11 +17,11 @@ export class TabButtons extends HTMLElement {
         border-bottom: ${variable('tabs-border', '1px solid var(--semantic-stroke-default)')};
         border-radius: ${variable('tabs-radius', '0')};
         background: ${variable('tabs-background', 'none')};
-        margin: 0;
+        margin: ${variable('tabs-margin', '0')};
         padding: ${variable('tabs-padding', '0')};
         list-style: none;
         overflow: hidden;
-        width: 100%;
+        width: ${variable('tabs-width', '100%')};
       }
 
       ::slotted(${getPrefix()}-tab-button) {

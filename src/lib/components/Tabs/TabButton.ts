@@ -16,8 +16,17 @@ export class TabButton extends HTMLElement {
         padding: ${variable('tab-padding', '10px')};
         --${getPrefix()}-button-font-size: ${variable('tab-font-size')};
         background: var(--tab-button-bg, transparent);
+        border-radius: ${variable('tab-radius', '0')};
+        min-width: 0;
         cursor: pointer;
         transition: background 0.3s;
+      }
+
+      ::slotted(${getPrefix()}-typography) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       :host([active]) {

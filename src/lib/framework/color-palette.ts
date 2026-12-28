@@ -302,6 +302,10 @@ export function generateCSSVariables(palette: ColorPalette): string {
           mode === 'dark' ? `var(--${mode}-background-300)` : `var(--${mode}-background-700)`
       };
           
+      --semantic-background-elevated: ${
+          mode === 'dark' ? `var(--${mode}-background-100)` : `var(--${mode}-background-500)`
+      };
+
       --semantic-text-hover: ${mode === 'dark' ? `var(--${mode}-primary-100)` : `var(--${mode}-primary-900)`};
       
       --semantic-stroke-hover: ${mode === 'dark' ? `var(--${mode}-primary-100)` : `var(--${mode}-primary-900)`};
