@@ -1,7 +1,18 @@
 import { register, variable } from '../framework/register';
+import { prefersReducedMotion } from '../framework/platform';
+
+const DISMISS_DISTANCE = 100;
+const SETTLE_DURATION = 200;
+
+interface SheetDrag {
+    pointerId: number;
+    startY: number;
+    distance: number;
+}
 
 export class Dialog extends HTMLElement {
     private readonly dialog: HTMLDialogElement;
+    private drag?: SheetDrag;
 
     constructor() {
         super();
@@ -15,20 +26,55 @@ export class Dialog extends HTMLElement {
 
       dialog {
         box-sizing: border-box;
-        width: min(90vw, 600px);
+        width: ${variable('dialog-width', 'min(90vw, 600px)')};
+        max-width: ${variable('dialog-max-width', 'calc(100% - 6px - 2em)')};
+        margin: ${variable('dialog-margin', 'auto')};
         max-height: 90vh;
-        padding: 0;
+        padding: 0 0 ${variable('dialog-padding-bottom', '0')};
         border: none;
-        border-radius: ${variable('border-xs')};
+        border-radius: ${variable('dialog-radius', variable('border-xs'))};
         background-color: var(--semantic-background-default);
         color: var(--semantic-text-default);
         font-family: ${variable('font-family-default')};
-        box-shadow: ${variable('shadow-dark')};
+        box-shadow: ${variable('dialog-shadow', variable('shadow-dark'))};
       }
 
       dialog[open] {
         display: flex;
         flex-direction: column;
+        animation: dialog-enter ${variable('dialog-enter-duration', '0ms')} ${variable('dialog-enter-easing', 'ease-out')};
+      }
+
+      @keyframes dialog-enter {
+        from {
+          transform: ${variable('dialog-enter-transform', 'none')};
+          opacity: ${variable('dialog-enter-opacity', '1')};
+        }
+      }
+
+      .grabber {
+        display: ${variable('dialog-grabber-display', 'none')};
+        flex-shrink: 0;
+        padding-block: 10px;
+      }
+
+      .grabber::before {
+        content: "";
+        display: block;
+        width: 36px;
+        height: 4px;
+        margin-inline: auto;
+        border-radius: 2px;
+        background-color: rgba(var(--semantic-text-default_rgb), 0.3);
+      }
+
+      :host(:not([closable]):not([light-dismiss])) .grabber {
+        display: none;
+      }
+
+      .grabber,
+      .header {
+        touch-action: ${variable('dialog-handle-touch-action', 'auto')};
       }
 
       dialog::backdrop {
@@ -82,6 +128,7 @@ export class Dialog extends HTMLElement {
 
         this.dialog = document.createElement('dialog');
         this.dialog.innerHTML = `
+      <div class="grabber"></div>
       <div class="header" hidden>
         <slot name="header"></slot>
         <button class="close-button" aria-label="Close" hidden>✕</button>
@@ -99,6 +146,13 @@ export class Dialog extends HTMLElement {
         this.dialog.querySelector('.close-button')!.addEventListener('click', () => this.close());
         this.dialog.addEventListener('click', this.handleBackdropClick);
         this.dialog.addEventListener('close', this.handleClose);
+
+        this.dialog.querySelectorAll<HTMLElement>('.grabber, .header').forEach((handle) => {
+            handle.addEventListener('pointerdown', this.handleDragStart);
+            handle.addEventListener('pointermove', this.handleDragMove);
+            handle.addEventListener('pointerup', this.handleDragEnd);
+            handle.addEventListener('pointercancel', this.handleDragCancel);
+        });
     }
 
     static get observedAttributes() {
@@ -163,7 +217,75 @@ export class Dialog extends HTMLElement {
         }
     };
 
+    private get isDraggable(): boolean {
+        return getComputedStyle(this.dialog.querySelector('.grabber')!).display !== 'none';
+    }
+
+    private handleDragStart = (event: PointerEvent) => {
+        const startedOnControl = event
+            .composedPath()
+            .some((target) => target instanceof Element && target.matches('button, a, input, select, textarea'));
+
+        if (startedOnControl || !event.isPrimary || !this.isDraggable) {
+            return;
+        }
+
+        this.drag = { pointerId: event.pointerId, startY: event.clientY, distance: 0 };
+        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    };
+
+    private handleDragMove = (event: PointerEvent) => {
+        if (!this.drag || event.pointerId !== this.drag.pointerId) {
+            return;
+        }
+
+        this.drag.distance = Math.max(0, event.clientY - this.drag.startY);
+        this.dialog.style.transform = `translateY(${this.drag.distance}px)`;
+    };
+
+    private handleDragEnd = (event: PointerEvent) => {
+        if (!this.drag || event.pointerId !== this.drag.pointerId) {
+            return;
+        }
+
+        const dismissDistance = Math.min(DISMISS_DISTANCE, this.dialog.offsetHeight / 2);
+
+        if (this.drag.distance >= dismissDistance) {
+            this.settleSheet('translateY(100%)', () => this.close());
+        } else {
+            this.settleSheet('translateY(0)');
+        }
+    };
+
+    private handleDragCancel = () => {
+        if (this.drag) {
+            this.settleSheet('translateY(0)');
+        }
+    };
+
+    private settleSheet(transform: string, onSettled?: () => void) {
+        const from = this.dialog.style.transform || 'translateY(0)';
+
+        this.drag = undefined;
+        this.dialog.style.transform = transform;
+
+        const animation = this.dialog.animate([{ transform: from }, { transform }], {
+            duration: prefersReducedMotion() ? 0 : SETTLE_DURATION,
+            easing: 'ease-out',
+        });
+
+        animation.onfinish = () => {
+            onSettled?.();
+
+            if (!this.drag) {
+                this.dialog.style.transform = '';
+            }
+        };
+    }
+
     private handleClose = () => {
+        this.drag = undefined;
+        this.dialog.style.transform = '';
         this.removeAttribute('open');
         this.dispatchEvent(new Event('close', { bubbles: true, composed: true }));
     };

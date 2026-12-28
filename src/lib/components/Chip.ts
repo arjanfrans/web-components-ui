@@ -1,4 +1,5 @@
 import { register, variable } from '../framework/register';
+import { createRippleLayer } from '../framework/ripple';
 
 type ChipSize = 'small' | 'large';
 
@@ -17,7 +18,8 @@ export class Chip extends HTMLElement {
             :host {
                 align-items: center;
                 border: 1px solid var(--semantic-stroke-default);
-                border-radius: ${variable('border-sm')};
+                position: relative;
+                border-radius: ${variable('chip-radius', variable('border-sm'))};
                 display: flex;
                 justify-content: center;
                 text-align: center;
@@ -29,7 +31,11 @@ export class Chip extends HTMLElement {
                 height: max-content;
             }
 
-            :host(:hover),
+            :host(:hover) {
+                color: ${variable('chip-hover-color', 'var(--semantic-text-inverted)')};
+                background-color: ${variable('chip-hover-background', 'var(--semantic-stroke-highlight)')};
+            }
+
             :host([active]) {
                 color: var(--semantic-text-inverted);
                 background-color: var(--semantic-stroke-highlight);
@@ -53,7 +59,7 @@ export class Chip extends HTMLElement {
 
         // Create a div to hold the chip content
         this.chipContent = document.createElement('div');
-        shadow.appendChild(this.chipContent);
+        shadow.append(this.chipContent, createRippleLayer(this));
 
         // Set initial content
         this.updateContent();

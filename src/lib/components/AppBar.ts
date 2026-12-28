@@ -1,4 +1,5 @@
-import { register, variable } from '../framework/register';
+import { getPrefix, register, variable } from '../framework/register';
+import { Color } from './variables/Color';
 import { ZIndex } from './variables/ZIndex';
 
 export class AppBar extends HTMLElement {
@@ -22,16 +23,29 @@ export class AppBar extends HTMLElement {
         width: 100%;
         background-color: var(--semantic-background-highlight);
         color: var(--semantic-text-inverted);
-        padding: ${variable('spacing-sm')};
+        padding: ${variable('app-bar-padding-block', variable('spacing-sm'))} ${variable('spacing-sm')};
+        --${getPrefix()}-heading-size: ${variable('app-bar-title-size')};
+        --${getPrefix()}-heading-weight: ${variable('app-bar-title-weight')};
         box-sizing: border-box;
         position: var(--app-bar-position, sticky);
         top: 0;
         left: 0;
-        box-shadow: ${variable('shadow-dark')};
+        box-shadow: ${variable('app-bar-shadow', variable('shadow-dark'))};
         transition: top 0.3s ease-in-out;
         height: ${variable('app-bar-height')};
         display: flex;
         align-items: center;
+      }
+
+      :host([color="${Color.DEFAULT}"]) .app-bar {
+        background-color: ${variable('app-bar-neutral-background', 'var(--semantic-background-default)')};
+        color: var(--semantic-text-default);
+        -webkit-backdrop-filter: ${variable('bar-backdrop-filter', 'none')};
+        backdrop-filter: ${variable('bar-backdrop-filter', 'none')};
+      }
+
+      .app-bar.single-child {
+        justify-content: ${variable('app-bar-title-align', 'normal')};
       }
 
       .spacer {
@@ -67,6 +81,9 @@ export class AppBar extends HTMLElement {
 
         const slot = document.createElement('slot');
 
+        slot.addEventListener('slotchange', () => {
+            appBar.classList.toggle('single-child', slot.assignedElements().length === 1);
+        });
         appBar.appendChild(slot);
 
         shadow.appendChild(spacer);

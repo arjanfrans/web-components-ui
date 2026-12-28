@@ -26,9 +26,9 @@ export class Tooltip extends HTMLElement {
         position: absolute;
         background-color: rgba(var(--semantic-background-inverted_rgb), 0.9);
         color: var(--semantic-text-inverted);
-        padding: ${variable('spacing-sm')};
-        border-radius: ${variable('border-xs')};
-        font-size: ${variable('font-size-sm')};
+        padding: ${variable('tooltip-padding', variable('spacing-sm'))};
+        border-radius: ${variable('tooltip-radius', variable('border-xs'))};
+        font-size: ${variable('tooltip-font-size', variable('font-size-sm'))};
         z-index: ${ZIndex.OVERLAY};
         white-space: nowrap;
         visibility: hidden;

@@ -35,8 +35,10 @@ export function getPrefix() {
     return componentPrefix;
 }
 
-export function variable(name: string): string {
-    return `var(--${getPrefix()}-${name})`;
+export function variable(name: string, fallback?: string): string {
+    const property = `--${getPrefix()}-${name}`;
+
+    return fallback === undefined ? `var(${property})` : `var(${property}, ${fallback})`;
 }
 
 export function waitForComponents() {

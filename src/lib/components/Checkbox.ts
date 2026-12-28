@@ -25,10 +25,11 @@ export class Checkbox extends HTMLElement {
 
       .checkbox {
         appearance: none;
-        width: 2em;
-        height: 2em;
-        border: 2px solid var(--semantic-stroke-default);
-        border-radius: ${variable('border-xs')};
+        flex-shrink: 0;
+        width: ${variable('checkbox-size', '2em')};
+        height: ${variable('checkbox-size', '2em')};
+        border: ${variable('checkbox-border-width', '2px')} solid var(--semantic-stroke-default);
+        border-radius: ${variable('checkbox-radius', variable('border-xs'))};
         background-color: transparent;
         display: flex;
         align-items: center;
@@ -44,8 +45,8 @@ export class Checkbox extends HTMLElement {
 
       .checkbox:checked::before {
         content: "";
-        width: 1em;
-        height: 1em;
+        width: ${variable('checkbox-mark-size', '1em')};
+        height: ${variable('checkbox-mark-size', '1em')};
         background-color: var(--semantic-background-default);
         clip-path: polygon(14% 44%, 0% 65%, 50% 100%, 100% 18%, 80% 0%, 43% 62%);
       }

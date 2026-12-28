@@ -1,6 +1,8 @@
-import { getPrefix, register } from '../../framework/register';
+import { getPrefix, register, variable } from '../../framework/register';
 
 export class TabButtons extends HTMLElement {
+    private readonly resizeObserver = new ResizeObserver(() => this.repositionActiveIndicator());
+
     constructor() {
         super();
 
@@ -11,9 +13,12 @@ export class TabButtons extends HTMLElement {
       :host {
         position: relative;
         display: flex;
-        border-bottom: 1px solid var(--semantic-stroke-default);
+        box-sizing: ${variable('tabs-box-sizing', 'content-box')};
+        border-bottom: ${variable('tabs-border', '1px solid var(--semantic-stroke-default)')};
+        border-radius: ${variable('tabs-radius', '0')};
+        background: ${variable('tabs-background', 'none')};
         margin: 0;
-        padding: 0;
+        padding: ${variable('tabs-padding', '0')};
         list-style: none;
         overflow: hidden;
         width: 100%;
@@ -21,7 +26,7 @@ export class TabButtons extends HTMLElement {
 
       ::slotted(${getPrefix()}-tab-button) {
         flex: 1;
-        padding: 10px;
+        padding: ${variable('tab-padding', '10px')};
         text-align: center;
         background: transparent;
         border: none;
@@ -33,9 +38,11 @@ export class TabButtons extends HTMLElement {
 
       .active-indicator {
         position: absolute;
-        bottom: 0;
-        height: 2px;
-        background-color: var(--tab-button-active-border-color, var(--semantic-stroke-highlight));
+        bottom: ${variable('tab-indicator-inset', '0')};
+        height: ${variable('tab-indicator-height', '2px')};
+        border-radius: ${variable('tab-indicator-radius', '0')};
+        box-shadow: ${variable('tab-indicator-shadow', 'none')};
+        background-color: var(--tab-button-active-border-color, ${variable('tab-indicator-background', 'var(--semantic-stroke-highlight)')});
         transition: left 0.3s ease, width 0.3s ease;
         z-index: 0;
       }
@@ -46,7 +53,10 @@ export class TabButtons extends HTMLElement {
         // Slot for the buttons
         const slot = document.createElement('slot');
 
-        slot.addEventListener('slotchange', () => this.updateActiveIndicator());
+        slot.addEventListener('slotchange', () => {
+            this.observeSizes();
+            this.updateActiveIndicator();
+        });
         shadow.appendChild(slot);
 
         // Active indicator element
@@ -57,9 +67,31 @@ export class TabButtons extends HTMLElement {
     }
 
     connectedCallback() {
+        this.observeSizes();
+
         requestAnimationFrame(() => {
             this.updateActiveIndicator();
         });
+    }
+
+    disconnectedCallback() {
+        this.resizeObserver.disconnect();
+    }
+
+    private observeSizes() {
+        this.resizeObserver.disconnect();
+        [this, ...this.children].forEach((element) => {
+            this.resizeObserver.observe(element, { box: 'border-box' });
+        });
+    }
+
+    private repositionActiveIndicator() {
+        const indicator = this.shadowRoot!.querySelector<HTMLElement>('.active-indicator')!;
+
+        indicator.style.transition = 'none';
+        this.updateActiveIndicator();
+        indicator.getBoundingClientRect();
+        indicator.style.transition = '';
     }
 
     public updateActiveIndicator() {

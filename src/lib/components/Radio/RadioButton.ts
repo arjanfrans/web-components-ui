@@ -30,9 +30,10 @@ export class RadioButton extends HTMLElement {
 
       .radio {
         appearance: none;
-        width: 2em; /* Adjust size */
-        height: 2em; /* Adjust size */
-        border: 2px solid var(--semantic-stroke-default);
+        flex-shrink: 0;
+        width: ${variable('radio-size', '2em')}; /* Adjust size */
+        height: ${variable('radio-size', '2em')}; /* Adjust size */
+        border: ${variable('radio-border-width', '2px')} solid var(--semantic-stroke-default);
         border-radius: 50%;
         background-color: transparent;
         display: inline-flex;
@@ -41,19 +42,19 @@ export class RadioButton extends HTMLElement {
         transition: background-color 0.3s, border-color 0.3s;
         position: relative; /* Important for the inner dot */
         cursor: pointer;
-        transform: translateY(-3px);
+        transform: ${variable('radio-transform', 'translateY(-3px)')};
       }
 
       .radio:checked {
-        background-color: var(--semantic-background-highlight);
+        background-color: ${variable('radio-checked-background', 'var(--semantic-background-highlight)')};
         border-color: var(--semantic-background-highlight);
       }
 
       .radio:checked::before {
         content: "";
-        width: 1em; /* Inner dot size */
-        height: 1em;
-        background-color: var(--semantic-background-default);
+        width: ${variable('radio-dot-size', '1em')}; /* Inner dot size */
+        height: ${variable('radio-dot-size', '1em')};
+        background-color: ${variable('radio-dot-color', 'var(--semantic-background-default)')};
         border-radius: 50%;
         position: absolute;
       }

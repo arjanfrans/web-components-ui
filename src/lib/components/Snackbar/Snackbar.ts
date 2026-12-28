@@ -67,14 +67,24 @@ export class Snackbar extends HTMLElement {
       /* Child div for content and background */
       .snackbar-content {
         box-sizing: border-box;
-        padding: ${variable('spacing-sm')};
+        padding: ${variable('snackbar-padding', variable('spacing-sm'))};
         background-color: var(--semantic-background-inverted);
         color: var(--semantic-text-inverted);
-        border-radius: 4px;
-        box-shadow: ${variable('shadow-dark')};
+        border-radius: ${variable('snackbar-radius', '4px')};
+        box-shadow: ${variable('snackbar-shadow', variable('shadow-dark'))};
         display: flex;
         justify-content: space-between;
         align-items: center;
+      }
+
+      :host([visible]) .snackbar-content {
+        animation: snackbar-enter ${variable('snackbar-enter-duration', '0ms')} cubic-bezier(0.05, 0.7, 0.1, 1);
+      }
+
+      @keyframes snackbar-enter {
+        from {
+          transform: ${variable('snackbar-enter-transform', 'none')};
+        }
       }
 
       /* Close button styles */

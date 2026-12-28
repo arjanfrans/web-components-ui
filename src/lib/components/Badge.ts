@@ -1,8 +1,14 @@
-import { register } from '../framework/register';
+import { getPrefix, register, variable } from '../framework/register';
+import { getPlatform } from '../framework/platform';
+import type { BottomNavigationAction } from './BottomNavigation/BottomNavigationAction';
+import { Platform } from './variables/Platform';
+
+const ICON_OVERLAP = 2;
 
 export class Badge extends HTMLElement {
     private readonly badgeElement: HTMLSpanElement;
     private readonly contentWrapper: HTMLDivElement;
+    private readonly resizeObserver = new ResizeObserver(() => this.updateIconAnchor());
 
     constructor() {
         super();
@@ -25,21 +31,32 @@ export class Badge extends HTMLElement {
     right: 0;
     background-color: var(--semantic-background-highlight);
     color: var(--semantic-text-inverted);
-    border-radius: 15px;
-    padding-right: 7px;
-    padding-left: 6px;
-    padding-top: 0;
-    padding-bottom: 0;
+    border-radius: ${variable('badge-radius', '15px')};
+    box-sizing: border-box;
+    min-width: 20px;
     height: 20px;
+    padding: 0 6px;
+    line-height: 20px;
+    text-align: center;
     display: block;
-    align-items: center;
-    justify-content: center;
     font-size: 0.75rem;
     font-weight: bold;
 
     /* Use CSS variables for offset with fallback */
     transform: translate(calc(75% + var(--offset-x, 0px)), calc(-50% + var(--offset-y, 0px)));
     z-index: 1;
+  }
+
+  .badge.icon-anchored {
+    box-sizing: border-box;
+    right: auto;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    transform: translate(-50%, -50%);
   }
 
   :host([hidden]) .badge {
@@ -57,6 +74,7 @@ export class Badge extends HTMLElement {
         // Slot for the content
         const slot = document.createElement('slot');
 
+        slot.addEventListener('slotchange', () => this.observeNavigationAction());
         this.contentWrapper.appendChild(slot);
 
         // Badge element
@@ -81,6 +99,50 @@ export class Badge extends HTMLElement {
         } else if ((name === 'offset-x' || name === 'offset-y') && oldValue !== newValue) {
             this.updateOffset();
         }
+    }
+
+    connectedCallback() {
+        this.observeNavigationAction();
+    }
+
+    disconnectedCallback() {
+        this.resizeObserver.disconnect();
+    }
+
+    private get navigationAction(): BottomNavigationAction | null {
+        return this.querySelector<BottomNavigationAction>(`:scope > ${getPrefix()}-bottom-navigation-action`);
+    }
+
+    private observeNavigationAction() {
+        this.resizeObserver.disconnect();
+
+        if (this.navigationAction) {
+            this.resizeObserver.observe(this.navigationAction, { box: 'border-box' });
+        }
+    }
+
+    private updateIconAnchor() {
+        const iconContainer = this.navigationAction?.iconContainer;
+        const isAnchored = Boolean(iconContainer) && getPlatform(this) !== Platform.DEFAULT;
+
+        this.badgeElement.classList.toggle('icon-anchored', isAnchored);
+
+        if (!iconContainer || !isAnchored) {
+            this.badgeElement.style.left = '';
+            this.badgeElement.style.top = '';
+
+            return;
+        }
+
+        const host = this.getBoundingClientRect();
+        const container = iconContainer.getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(iconContainer).paddingTop);
+        const iconRadius = Math.min(container.width, container.height) / 2 - padding;
+        const centerX = container.left + container.width / 2 - host.left;
+        const centerY = container.top + container.height / 2 - host.top;
+
+        this.badgeElement.style.left = `${centerX + iconRadius}px`;
+        this.badgeElement.style.top = `${centerY - iconRadius + ICON_OVERLAP}px`;
     }
 
     private updateBadge() {

@@ -87,6 +87,15 @@
 
                     <x-stack direction="horizontal" gap="medium" margin-inline="medium" margin-block="large">
                         <x-switch id="dark-mode" label="Dark Mode"></x-switch>
+                        <x-select id="platform">
+                            <select aria-label="Platform">
+                                <option value="default">Default</option>
+                                <option value="auto">Auto</option>
+                                <option value="ios">iOS</option>
+                                <option value="android">Android</option>
+                                <option value="desktop">Desktop</option>
+                            </select>
+                        </x-select>
                         <x-color-picker id="color-primary-light" value="#217ba3" label="Primary Light"></x-color-picker>
                         <x-color-picker id="color-primary-dark" value="#217ba3" label="Primary Dark"></x-color-picker>
                         <x-color-picker id="color-background-light" value="#ffffff"
@@ -281,6 +290,16 @@
                                             </ul>
                                         </x-list>
                                     </x-grid>
+                                </x-block>
+
+                                <x-block id="app-list-demo">
+                                    <x-list variant="app">
+                                        <ul>
+                                            <li><x-nav-button><x-typography display="body1">Notifications</x-typography></x-nav-button></li>
+                                            <li><x-nav-button><x-typography display="body1">Privacy</x-typography></x-nav-button></li>
+                                            <li><x-typography display="body1">Plain row</x-typography></li>
+                                        </ul>
+                                    </x-list>
                                 </x-block>
                             </x-stack>
                         </x-block>
@@ -1054,6 +1073,10 @@
                     theme.setAttribute('theme', 'light')
                 }
             })
+
+            document.querySelector('#platform select').addEventListener('change', (event) => {
+                theme.setAttribute('platform', event.target.value);
+            });
 
             colorPrimaryLight.addEventListener('color-change', (event) => {
                 const color = event.detail.color;

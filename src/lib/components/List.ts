@@ -1,4 +1,7 @@
-import { register } from '../framework/register';
+import { register, variable } from '../framework/register';
+import { applyListItemStyles } from '../framework/list-item-styles';
+
+type ListVariant = 'text' | 'app';
 
 export class List extends HTMLElement {
     constructor() {
@@ -13,7 +16,7 @@ export class List extends HTMLElement {
         display: block;
         padding: 0;
         margin: 0;
-        width: max-content;
+        width: ${variable('list-width', 'max-content')};
       }
 
       /* Style the slotted list (ul or ol) */
@@ -27,6 +30,18 @@ export class List extends HTMLElement {
       /* Custom bullet styling for unordered lists */
       ::slotted(ul) {
         list-style-type: disc; /* Use a bullet for unordered lists */
+      }
+
+      :host([variant="app"]) {
+        width: 100%;
+      }
+
+      :host([variant="app"]) ::slotted(ul),
+      :host([variant="app"]) ::slotted(ol) {
+        list-style: none;
+        overflow: hidden;
+        background-color: ${variable('app-list-background', 'transparent')};
+        border-radius: ${variable('app-list-radius', '0')};
       }
 
       /* Style list items inside the slotted ul/ol */
@@ -60,6 +75,18 @@ export class List extends HTMLElement {
         const slot = document.createElement('slot');
 
         shadow.appendChild(slot);
+    }
+
+    get variant(): ListVariant {
+        return this.getAttribute('variant') === 'app' ? 'app' : 'text';
+    }
+
+    set variant(value: ListVariant) {
+        this.setAttribute('variant', value);
+    }
+
+    connectedCallback() {
+        applyListItemStyles(this);
     }
 }
 

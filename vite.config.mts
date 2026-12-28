@@ -6,8 +6,8 @@ import {resolve} from "path";
 const libConfig = defineConfig({
     plugins: [
         dts({
-            include: [resolve(__dirname, "src/lib/**/*.ts")],
-            rollupTypes: true,
+            include: [resolve(import.meta.dirname, "src/lib/**/*.ts")],
+            bundleTypes: true,
         }),
         checker({
             typescript: true,
@@ -15,7 +15,7 @@ const libConfig = defineConfig({
     ],
     build: {
         lib: {
-            entry: resolve(__dirname, "src/lib/main.ts"),
+            entry: resolve(import.meta.dirname, "src/lib/main.ts"),
             fileName: "lib/main",
             formats: ["es"],
         },
@@ -27,10 +27,6 @@ const libConfig = defineConfig({
 const staticConfig = defineConfig({
     base: process.env.BASE_PATH ?? "/",
     plugins: [
-        dts({
-            include: [resolve(__dirname, "src/static/main.ts")],
-            rollupTypes: true,
-        }),
         checker({
             typescript: true,
         }),
@@ -38,11 +34,11 @@ const staticConfig = defineConfig({
     build: {
         rollupOptions: {
             input: {
-                main: resolve(__dirname, 'index.html'),
+                main: resolve(import.meta.dirname, 'index.html'),
             },
         },
         lib: {
-            entry: resolve(__dirname, "src/static/main.ts"),
+            entry: resolve(import.meta.dirname, "src/static/main.ts"),
             fileName: "static/main",
             formats: ["es"],
         },

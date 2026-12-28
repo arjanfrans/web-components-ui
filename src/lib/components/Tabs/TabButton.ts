@@ -1,4 +1,5 @@
-import { register } from '../../framework/register';
+import { getPrefix, register, variable } from '../../framework/register';
+import { createRippleLayer } from '../../framework/ripple';
 
 export class TabButton extends HTMLElement {
     constructor() {
@@ -12,18 +13,21 @@ export class TabButton extends HTMLElement {
         display: inline-flex;
         justify-content: center;
         align-items: center;
-        padding: 10px;
+        padding: ${variable('tab-padding', '10px')};
+        --${getPrefix()}-button-font-size: ${variable('tab-font-size')};
         background: var(--tab-button-bg, transparent);
         cursor: pointer;
         transition: background 0.3s;
       }
 
       :host([active]) {
-        font-weight: bold;
+        font-weight: ${variable('tab-active-weight', 'bold')};
+        color: ${variable('tab-active-color', 'inherit')};
+        --${getPrefix()}-button-font-weight: ${variable('tab-active-weight')};
       }
 
       :host(:hover) {
-        background: rgba(var(--semantic-background-highlight_rgb), 0.1);
+        background: ${variable('tab-hover-background', 'rgba(var(--semantic-background-highlight_rgb), 0.1)')};
       }
 
       :host(:focus-visible) {
@@ -35,7 +39,7 @@ export class TabButton extends HTMLElement {
         shadow.appendChild(style);
         const slot = document.createElement('slot');
 
-        shadow.appendChild(slot);
+        shadow.append(slot, createRippleLayer(this));
     }
 }
 

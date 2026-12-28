@@ -1,4 +1,5 @@
-import { register, variable } from '../../framework/register';
+import { getPrefix, register, variable } from '../../framework/register';
+import { createRippleLayer } from '../../framework/ripple';
 import { Typography } from '../Typography';
 import { Icon } from '../Icon'; // Adjust path as necessary
 
@@ -19,9 +20,9 @@ export class BottomNavigationAction extends HTMLElement {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: ${variable('spacing-xs')};
+        gap: ${variable('bottom-navigation-action-gap', variable('spacing-xs'))};
         justify-content: center;
-        padding: ${variable('spacing-xs')};
+        padding: ${variable('bottom-navigation-action-padding', variable('spacing-xs'))};
         box-sizing: border-box;
         text-align: center;
         cursor: pointer;
@@ -30,16 +31,29 @@ export class BottomNavigationAction extends HTMLElement {
         width: auto; /* Allow width to adjust based on content */
       }
 
-      :host(:hover), :host([active]) {
+      :host(:hover) {
+        color: ${variable('bottom-navigation-hover-color', 'var(--semantic-text-highlight)')};
+      }
+
+      :host([active]) {
         color: var(--semantic-text-highlight);
+      }
+
+      :host([active]) .icon-container {
+        background-color: ${variable('bottom-navigation-indicator-background', 'transparent')};
       }
 
       .icon-container {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        height: 100%; /* Fixed height as a percentage of the container height */
+        position: relative;
+        box-sizing: border-box;
+        width: ${variable('bottom-navigation-icon-width', '100%')};
+        height: ${variable('bottom-navigation-icon-height', '100%')}; /* Fixed height as a percentage of the container height */
+        padding: ${variable('bottom-navigation-icon-padding', '0')};
+        border-radius: ${variable('bottom-navigation-icon-radius', '0')};
+        transition: background-color 0.2s;
         overflow: hidden;
       }
 
@@ -48,6 +62,8 @@ export class BottomNavigationAction extends HTMLElement {
       }
 
       .label {
+        --${getPrefix()}-heading-size: ${variable('bottom-navigation-label-size')};
+        --${getPrefix()}-heading-weight: ${variable('bottom-navigation-label-weight')};
         width: 100%;
         text-align: center;
       }
@@ -65,6 +81,10 @@ export class BottomNavigationAction extends HTMLElement {
         this.label.setAttribute('display', 'h6');
 
         this.shadow.append(style, this.label);
+    }
+
+    get iconContainer(): HTMLElement | null {
+        return this.shadow.querySelector('.icon-container');
     }
 
     static get observedAttributes() {
@@ -99,7 +119,7 @@ export class BottomNavigationAction extends HTMLElement {
             this.icon.setAttribute('size', 'none');
             this.icon.className = 'icon'; // Ensure CSS rules apply
 
-            iconContainer.appendChild(this.icon);
+            iconContainer.append(this.icon, createRippleLayer(iconContainer));
             this.shadow.insertBefore(iconContainer, this.label);
         }
 

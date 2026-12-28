@@ -7,6 +7,7 @@ export {
 } from './framework/console';
 
 export { Theme } from './components/Theme';
+export { Platform } from './components/variables/Platform';
 export { AppBar } from './components/AppBar';
 export { Chip } from './components/Chip';
 export { Table } from './components/Table';

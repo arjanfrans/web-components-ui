@@ -27,18 +27,27 @@ export class Select extends HTMLElement {
             :host .container {
                 position: relative;
                 display: flex;
-                height: 2em;
+                height: ${variable('select-height', '2em')};
+                border-radius: ${variable('select-radius', '0')};
                 overflow: hidden;
+            }
+
+            :host .container:not(.pointer-focus):has(select:focus-visible) {
+                outline: 2px solid var(--semantic-stroke-highlight);
+                outline-offset: 2px;
             }
 
             :host .container::after {
                 --icon-offset: 6px;
-                content: '\\25BC';
+                content: ${variable('select-icon-content', "'\\25BC'")};
                 position: absolute;
                 top: 0;
-                right: 0;
-                padding: var(--icon-offset);
-                background: rgba(var(--semantic-background-inverted_rgb), 0.1);
+                right: ${variable('select-icon-offset', '0')};
+                width: ${variable('select-icon-width', 'auto')};
+                height: ${variable('select-icon-height', 'auto')};
+                padding: ${variable('select-icon-padding', 'var(--icon-offset)')};
+                mask: ${variable('select-icon-mask', 'none')};
+                background: ${variable('select-icon-background', 'rgba(var(--semantic-background-inverted_rgb), 0.1)')};
                 transition: .25s all ease;
                 pointer-events: none;
             }
@@ -56,9 +65,11 @@ export class Select extends HTMLElement {
                 /* Reset Select */
                 appearance: none;
                 border: 0;
-                box-shadow: none;
+                outline: none;
+                box-shadow: ${variable('select-shadow', 'none')};
                 width: 100%;
                 font-size: 1em;
+                font-family: ${variable('select-font-family', 'revert')};
 
                 /* Personalize */
                 flex: 1;
@@ -76,10 +87,18 @@ export class Select extends HTMLElement {
         this.selectContainer = document.createElement('div');
         this.selectContainer.classList.add('container');
         shadow.append(style, this.selectContainer);
+
+        this.selectContainer.addEventListener('pointerdown', () => this.setPointerFocus(true));
+        this.selectContainer.addEventListener('keydown', () => this.setPointerFocus(false));
+        this.selectContainer.addEventListener('focusout', () => this.setPointerFocus(false));
     }
 
     connectedCallback() {
         onChildrenReady(() => this.moveSelectIntoShadow());
+    }
+
+    private setPointerFocus(value: boolean) {
+        this.selectContainer.classList.toggle('pointer-focus', value);
     }
 
     private moveSelectIntoShadow() {

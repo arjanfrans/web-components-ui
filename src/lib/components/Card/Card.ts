@@ -14,12 +14,13 @@ export class Card extends HTMLElement {
         style.textContent = `
             :host {
                 box-sizing: border-box;
-                border: 1px solid var(--semantic-stroke-default);
+                border: ${variable('card-border', '1px solid var(--semantic-stroke-default)')};
+                border-radius: ${variable('card-radius', '0')};
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
                 max-width: 100%;
-                box-shadow: ${variable('shadow-light')};
+                box-shadow: ${variable('card-shadow', variable('shadow-light'))};
                 height: 100%; /* Ensure the card takes full height */
             }
 

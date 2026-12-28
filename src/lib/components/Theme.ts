@@ -1,6 +1,7 @@
 import { register, getPrefix } from '../framework/register';
 import { Breakpoint } from './variables/Breakpoint';
 import { generateColorPalette, generateCSSVariables } from '../framework/color-palette';
+import { generatePlatformCSS, getPlatformDefaults, resolvePlatform } from '../framework/platform';
 
 export class Theme extends HTMLElement {
     private shadow: ShadowRoot;
@@ -43,6 +44,7 @@ export class Theme extends HTMLElement {
 
     static get observedAttributes() {
         return [
+            'platform',
             'font-family-heading',
             'font-family-default',
             'font-family-code',
@@ -74,40 +76,39 @@ export class Theme extends HTMLElement {
     }
 
     updateStyles() {
-        const fontSizeTitle = this.getAttribute('font-size-title') || this.defaultStyles.fontSizeTitle;
-        const fontSizeXxl = this.getAttribute('font-size-xxl') || this.defaultStyles.fontSizeXxl;
-        const fontSizeXl = this.getAttribute('font-size-xl') || this.defaultStyles.fontSizeXl;
-        const fontSizeLg = this.getAttribute('font-size-lg') || this.defaultStyles.fontSizeLg;
-        const fontSizeMd = this.getAttribute('font-size-md') || this.defaultStyles.fontSizeMd;
-        const fontSizeSm = this.getAttribute('font-size-sm') || this.defaultStyles.fontSizeSm;
-        const fontSizeXs = this.getAttribute('font-size-xs') || this.defaultStyles.fontSizeXs;
-        const fontSizeDefault = this.getAttribute('font-size-default') || this.defaultStyles.fontSizeDefault;
+        const platform = resolvePlatform(this.getAttribute('platform'));
+        const defaults = { ...this.defaultStyles, ...getPlatformDefaults(platform) };
 
-        const fontFamilyDefault = this.getAttribute('font-family-default') || this.defaultStyles.fontFamilyDefault;
-        const fontFamilyHeading = this.getAttribute('font-family-heading') || this.defaultStyles.fontFamilyHeading;
-        const fontFamilyCode = this.getAttribute('font-family-code') || this.defaultStyles.fontFamilyCode;
+        const fontSizeTitle = this.getAttribute('font-size-title') || defaults.fontSizeTitle;
+        const fontSizeXxl = this.getAttribute('font-size-xxl') || defaults.fontSizeXxl;
+        const fontSizeXl = this.getAttribute('font-size-xl') || defaults.fontSizeXl;
+        const fontSizeLg = this.getAttribute('font-size-lg') || defaults.fontSizeLg;
+        const fontSizeMd = this.getAttribute('font-size-md') || defaults.fontSizeMd;
+        const fontSizeSm = this.getAttribute('font-size-sm') || defaults.fontSizeSm;
+        const fontSizeXs = this.getAttribute('font-size-xs') || defaults.fontSizeXs;
+        const fontSizeDefault = this.getAttribute('font-size-default') || defaults.fontSizeDefault;
 
-        const colorPrimaryLight = this.getAttribute('color-primary-light') || this.defaultStyles.colorPrimary;
+        const fontFamilyDefault = this.getAttribute('font-family-default') || defaults.fontFamilyDefault;
+        const fontFamilyHeading = this.getAttribute('font-family-heading') || defaults.fontFamilyHeading;
+        const fontFamilyCode = this.getAttribute('font-family-code') || defaults.fontFamilyCode;
 
-        const colorPrimaryDark = this.getAttribute('color-primary-dark') || this.defaultStyles.colorPrimary;
-        const colorTextLight = this.getAttribute('color-text-light') || this.defaultStyles.colorTextLight;
-        const colorTextDark = this.getAttribute('color-text-dark') || this.defaultStyles.colorTextDark;
+        const colorPrimaryLight = this.getAttribute('color-primary-light') || defaults.colorPrimary;
 
-        const colorBackgroundLight =
-            this.getAttribute('color-background-light') || this.defaultStyles.colorBackgroundLight;
-        const colorBackgroundDark =
-            this.getAttribute('color-background-dark') || this.defaultStyles.colorBackgroundDark;
+        const colorPrimaryDark = this.getAttribute('color-primary-dark') || defaults.colorPrimary;
+        const colorTextLight = this.getAttribute('color-text-light') || defaults.colorTextLight;
+        const colorTextDark = this.getAttribute('color-text-dark') || defaults.colorTextDark;
 
-        const cardMediaSizeLarge = this.getAttribute('card-media-size-lg') || this.defaultStyles.cardMediaSizeLarge;
-        const cardMediaSizeMedium = this.getAttribute('card-media-size-md') || this.defaultStyles.cardMediaSizeMedium;
-        const cardMediaSizeSmall = this.getAttribute('card-media-size-sm') || this.defaultStyles.cardMediaSizeSmall;
+        const colorBackgroundLight = this.getAttribute('color-background-light') || defaults.colorBackgroundLight;
+        const colorBackgroundDark = this.getAttribute('color-background-dark') || defaults.colorBackgroundDark;
 
-        const appBarHeight = this.getAttribute('app-bar-height') || this.defaultStyles.appBarHeight;
-        const bottomNavigationHeight =
-            this.getAttribute('bottom-navigation-height') || this.defaultStyles.bottomNavigationHeight;
+        const cardMediaSizeLarge = this.getAttribute('card-media-size-lg') || defaults.cardMediaSizeLarge;
+        const cardMediaSizeMedium = this.getAttribute('card-media-size-md') || defaults.cardMediaSizeMedium;
+        const cardMediaSizeSmall = this.getAttribute('card-media-size-sm') || defaults.cardMediaSizeSmall;
 
-        const bottomNavigationOffset =
-            this.getAttribute('bottom-navigation-offset') || this.defaultStyles.bottomNavigationOffset;
+        const appBarHeight = this.getAttribute('app-bar-height') || defaults.appBarHeight;
+        const bottomNavigationHeight = this.getAttribute('bottom-navigation-height') || defaults.bottomNavigationHeight;
+
+        const bottomNavigationOffset = this.getAttribute('bottom-navigation-offset') || defaults.bottomNavigationOffset;
 
         const palette = generateColorPalette(
             colorPrimaryLight,
@@ -189,6 +190,8 @@ export class Theme extends HTMLElement {
       }
 
       ${cssVariables}
+
+      ${generatePlatformCSS(platform)}
     `;
 
         this.shadow.appendChild(this.styleElement);

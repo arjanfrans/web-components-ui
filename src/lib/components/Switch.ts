@@ -1,11 +1,25 @@
 import { register, variable } from '../framework/register';
+import { isTouchPlatform } from '../framework/platform';
 import { Typography } from './Typography';
+
+const DRAG_THRESHOLD = 3;
+
+interface KnobDrag {
+    pointerId: number;
+    startX: number;
+    startLeft: number;
+    minLeft: number;
+    maxLeft: number;
+    moved: boolean;
+}
 
 export class Switch extends HTMLElement {
     private readonly toggleSwitch: HTMLDivElement;
     private readonly switchKnob: HTMLDivElement;
     private readonly inputElement: HTMLInputElement;
     private readonly labelElement: Typography;
+    private drag?: KnobDrag;
+    private ignoreNextClick = false;
 
     constructor() {
         super();
@@ -18,14 +32,22 @@ export class Switch extends HTMLElement {
         style.textContent = `
             :host {
                 display: inline-flex;
-                align-items: flex-start;
+                align-items: ${variable('switch-align', 'flex-start')};
             }
 
             .toggle-switch {
-                width: 42px;
-                height: 24px;
-                background-color: var(--semantic-stroke-default);
-                border-radius: 12px;
+                --width: ${variable('switch-width', '42px')};
+                --height: ${variable('switch-height', '24px')};
+                --inset: ${variable('switch-inset', '2px')};
+                --unchecked-size: ${variable('switch-knob-size', '20px')};
+                --checked-size: ${variable('switch-knob-size-checked', '20px')};
+                --knob-size: var(--unchecked-size);
+                width: var(--width);
+                height: var(--height);
+                touch-action: ${variable('switch-touch-action', 'auto')};
+                background-color: ${variable('switch-track-color', 'var(--semantic-stroke-default)')};
+                box-shadow: ${variable('switch-track-outline', 'none')};
+                border-radius: calc(var(--height) / 2);
                 position: relative;
                 transition: background-color 0.2s;
                 flex-shrink: 0;
@@ -33,22 +55,35 @@ export class Switch extends HTMLElement {
             }
 
             .switch-knob {
-                width: 20px;
-                height: 20px;
-                background-color: var(--semantic-background-default);
+                width: var(--knob-size);
+                height: var(--knob-size);
+                background-color: ${variable('switch-knob-color', 'var(--semantic-background-default)')};
+                box-shadow: ${variable('switch-knob-shadow', 'none')};
                 border-radius: ${variable('border-sm')};
                 position: absolute;
-                top: 2px;
-                left: 2px;
-                transition: left 0.2s;
+                top: calc((var(--height) - var(--knob-size)) / 2);
+                left: calc(var(--inset) + (var(--checked-size) - var(--unchecked-size)) / 2);
+                transition: ${variable('switch-knob-transition', 'left 0.2s')};
             }
 
             :host([checked]) .toggle-switch {
+                --knob-size: var(--checked-size);
                 background-color: var(--semantic-stroke-highlight);
+                box-shadow: none;
             }
 
             :host([checked]) .switch-knob {
-                left: 20px;
+                left: calc(var(--width) - var(--checked-size) - var(--inset));
+                background-color: ${variable('switch-knob-color-checked', variable('switch-knob-color', 'var(--semantic-background-default)'))};
+            }
+
+            .switch-knob.dragging {
+                transition: none;
+            }
+
+            .toggle-switch:focus-visible {
+                outline: 2px solid var(--semantic-stroke-highlight);
+                outline-offset: 2px;
             }
 
             :host([disabled]) .toggle-switch {
@@ -82,6 +117,7 @@ export class Switch extends HTMLElement {
         // Create the toggle switch container
         this.toggleSwitch = document.createElement('div');
         this.toggleSwitch.classList.add('toggle-switch');
+        this.toggleSwitch.setAttribute('role', 'switch');
         shadow.appendChild(this.toggleSwitch);
 
         // Create the switch knob
@@ -98,11 +134,22 @@ export class Switch extends HTMLElement {
 
         // Add click event listener to the toggle switch
         this.toggleSwitch.addEventListener('click', () => {
+            if (this.ignoreNextClick) {
+                this.ignoreNextClick = false;
+
+                return;
+            }
+
             if (!this.disabled) {
-                this.checked = !this.checked;
-                this.dispatchEvent(new Event('change'));
+                this.toggle();
             }
         });
+
+        this.toggleSwitch.addEventListener('keydown', this.handleKeyDown);
+        this.toggleSwitch.addEventListener('pointerdown', this.handleDragStart);
+        this.toggleSwitch.addEventListener('pointermove', this.handleDragMove);
+        this.toggleSwitch.addEventListener('pointerup', this.handleDragEnd);
+        this.toggleSwitch.addEventListener('pointercancel', this.handleDragCancel);
 
         // Initialize attributes
         if (!this.hasAttribute('checked')) {
@@ -112,6 +159,8 @@ export class Switch extends HTMLElement {
         if (!this.hasAttribute('disabled')) {
             this.disabled = false;
         }
+
+        this.updateAccessibility();
 
         // Set initial content for the label
         this.updateLabel();
@@ -138,6 +187,100 @@ export class Switch extends HTMLElement {
         }
     }
 
+    private handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== ' ') {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (!this.disabled && !event.repeat) {
+            this.toggle();
+        }
+    };
+
+    private updateAccessibility() {
+        this.toggleSwitch.tabIndex = this.disabled ? -1 : 0;
+        this.toggleSwitch.setAttribute('aria-checked', String(this.checked));
+        this.toggleSwitch.setAttribute('aria-disabled', String(this.disabled));
+        this.toggleSwitch.setAttribute('aria-required', String(this.required));
+        this.toggleSwitch.setAttribute('aria-label', this.label);
+    }
+
+    private toggle() {
+        this.checked = !this.checked;
+        this.dispatchEvent(new Event('change'));
+    }
+
+    private handleDragStart = (event: PointerEvent) => {
+        this.ignoreNextClick = false;
+
+        if (this.disabled || !event.isPrimary || !isTouchPlatform(this)) {
+            return;
+        }
+
+        const startLeft = this.switchKnob.offsetLeft;
+        const oppositeLeft = this.toggleSwitch.clientWidth - startLeft - this.switchKnob.offsetWidth;
+
+        this.drag = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startLeft,
+            minLeft: Math.min(startLeft, oppositeLeft),
+            maxLeft: Math.max(startLeft, oppositeLeft),
+            moved: false,
+        };
+        this.toggleSwitch.setPointerCapture(event.pointerId);
+    };
+
+    private handleDragMove = (event: PointerEvent) => {
+        if (!this.drag || event.pointerId !== this.drag.pointerId) {
+            return;
+        }
+
+        const distance = event.clientX - this.drag.startX;
+
+        if (!this.drag.moved && Math.abs(distance) < DRAG_THRESHOLD) {
+            return;
+        }
+
+        const left = Math.min(this.drag.maxLeft, Math.max(this.drag.minLeft, this.drag.startLeft + distance));
+
+        this.drag.moved = true;
+        this.switchKnob.classList.add('dragging');
+        this.switchKnob.style.left = `${left}px`;
+    };
+
+    private handleDragEnd = (event: PointerEvent) => {
+        if (!this.drag || event.pointerId !== this.drag.pointerId) {
+            return;
+        }
+
+        const { moved } = this.drag;
+        const knobCenter = this.switchKnob.offsetLeft + this.switchKnob.offsetWidth / 2;
+        const droppedChecked = knobCenter > this.toggleSwitch.clientWidth / 2;
+
+        this.resetDrag();
+
+        if (!moved) {
+            return;
+        }
+
+        this.ignoreNextClick = true;
+
+        if (droppedChecked !== this.checked) {
+            this.toggle();
+        }
+    };
+
+    private handleDragCancel = () => this.resetDrag();
+
+    private resetDrag() {
+        this.drag = undefined;
+        this.switchKnob.classList.remove('dragging');
+        this.switchKnob.style.left = '';
+    }
+
     private updateCheckedState() {
         this.inputElement.checked = this.checked;
         if (this.checked) {
@@ -145,6 +288,8 @@ export class Switch extends HTMLElement {
         } else {
             this.removeAttribute('checked');
         }
+
+        this.updateAccessibility();
     }
 
     private updateDisabledState() {
@@ -154,9 +299,12 @@ export class Switch extends HTMLElement {
         } else {
             this.removeAttribute('disabled');
         }
+
+        this.updateAccessibility();
     }
 
     private updateLabel() {
+        this.updateAccessibility();
         this.labelElement.textContent = this.label;
         if (this.required) {
             this.labelElement.classList.add('required-asterisk');
@@ -249,7 +397,7 @@ export class Switch extends HTMLElement {
 
     // Support setting focus on the component
     focus() {
-        this.inputElement.focus();
+        this.toggleSwitch.focus();
     }
 }
 

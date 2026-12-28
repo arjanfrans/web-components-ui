@@ -1,4 +1,5 @@
 import { register, variable } from '../framework/register.ts';
+import { createRippleLayer } from '../framework/ripple.ts';
 import { Typography } from './Typography.ts';
 import type { Size } from './variables/Size.ts';
 import { stretchStyle } from './styles/stretch.ts';
@@ -27,7 +28,9 @@ export class Button extends HTMLElement {
 
       .button {
         border: none;
-        border-radius: ${variable('border-xs')};
+        position: relative;
+        min-height: ${variable('button-min-height', 'auto')};
+        border-radius: ${variable('button-radius', variable('border-xs'))};
         cursor: pointer;
         display: inline-flex;
         align-items: center;
@@ -39,6 +42,11 @@ export class Button extends HTMLElement {
         touch-action: manipulation; /* Helps with touch interactions */
       }
       
+      .button:active,
+      .button-active {
+        opacity: ${variable('button-active-opacity', '1')};
+      }
+
       ${stretchStyle()}
 
       :host .button {
@@ -52,9 +60,9 @@ export class Button extends HTMLElement {
 
       :host([variant="filled"]:hover) .button,
       :host([variant="filled"]:active) .button {
-        background-color: var(--semantic-background-hover);
+        background-color: ${variable('button-hover-background', 'var(--semantic-background-hover)')};
         color: var(--semantic-text-inverted);
-        box-shadow: ${variable('shadow-light')};
+        box-shadow: ${variable('button-hover-shadow', variable('shadow-light'))};
       }
 
       :host([variant="outlined"]) .button {
@@ -65,9 +73,9 @@ export class Button extends HTMLElement {
 
       :host([variant="outlined"]:hover) .button,
       :host([variant="outlined"]:active) .button {
-        border-color: var(--semantic-stroke-hover);
-        color: var(--semantic-text-hover);
-        background-color: rgba(var(--semantic-background-highlight_rgb), 0.1);
+        border-color: ${variable('button-hover-stroke', 'var(--semantic-stroke-hover)')};
+        color: ${variable('button-hover-text', 'var(--semantic-text-hover)')};
+        background-color: ${variable('button-hover-tint', 'rgba(var(--semantic-background-highlight_rgb), 0.1)')};
       }
 
       :host([size="small"]) .button {
@@ -100,7 +108,7 @@ export class Button extends HTMLElement {
         const slot = document.createElement('slot');
 
         label.append(slot);
-        this.button.appendChild(label);
+        this.button.append(label, createRippleLayer(this.button));
 
         shadow.appendChild(this.button);
 

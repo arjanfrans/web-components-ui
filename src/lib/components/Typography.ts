@@ -42,8 +42,8 @@ export class Typography extends HTMLElement {
 
             :host([display="title"]) ::slotted(*), :host([display="title"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-title')}; /* Large font size */
-                font-weight: 400;
+                font-size: ${variable('heading-size', variable('font-size-title'))}; /* Large font size */
+                font-weight: ${variable('heading-weight', '400')};
                 line-height: 1.2;
                 letter-spacing: 0em;
             }
@@ -51,8 +51,8 @@ export class Typography extends HTMLElement {
             /* Heading 1 */
             :host([display="h1"]) ::slotted(*), :host([display="h1"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-xxl')}; /* Large font size */
-                font-weight: 400;
+                font-size: ${variable('heading-size', variable('font-size-xxl'))}; /* Large font size */
+                font-weight: ${variable('heading-weight', '400')};
                 line-height: 1.167;
                 letter-spacing: -0.01562em;
             }
@@ -60,8 +60,8 @@ export class Typography extends HTMLElement {
             /* Heading 2 */
             :host([display="h2"]) ::slotted(*), :host([display="h2"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-xl')}; /* Extra-large font size */
-                font-weight: 300;
+                font-size: ${variable('heading-size', variable('font-size-xl'))}; /* Extra-large font size */
+                font-weight: ${variable('heading-weight', '300')};
                 line-height: 1.2;
                 letter-spacing: -0.00833em;
             }
@@ -69,8 +69,8 @@ export class Typography extends HTMLElement {
             /* Heading 3 */
             :host([display="h3"]) ::slotted(*), :host([display="h3"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-lg')}; /* Large font size */
-                font-weight: 400;
+                font-size: ${variable('heading-size', variable('font-size-lg'))}; /* Large font size */
+                font-weight: ${variable('heading-weight', '400')};
                 line-height: 1.167;
                 letter-spacing: 0em;
             }
@@ -78,8 +78,8 @@ export class Typography extends HTMLElement {
             /* Heading 4 */
             :host([display="h4"]) ::slotted(*), :host([display="h4"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-md')}; /* Medium font size */
-                font-weight: 400;
+                font-size: ${variable('heading-size', variable('font-size-md'))}; /* Medium font size */
+                font-weight: ${variable('heading-weight', '400')};
                 line-height: 1.235;
                 letter-spacing: 0.00735em;
             }
@@ -87,8 +87,8 @@ export class Typography extends HTMLElement {
             /* Heading 5 */
             :host([display="h5"]) ::slotted(*), :host([display="h5"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-sm')}; /* Small font size */
-                font-weight: 400;
+                font-size: ${variable('heading-size', variable('font-size-sm'))}; /* Small font size */
+                font-weight: ${variable('heading-weight', '400')};
                 line-height: 1.334;
                 letter-spacing: 0em;
             }
@@ -96,8 +96,8 @@ export class Typography extends HTMLElement {
             /* Heading 6 */
             :host([display="h6"]) ::slotted(*), :host([display="h6"]) {
                 font-family: ${variable('font-family-heading')};
-                font-size: ${variable('font-size-xs')}; /* Small font size */
-                font-weight: 500;
+                font-size: ${variable('heading-size', variable('font-size-xs'))}; /* Small font size */
+                font-weight: ${variable('heading-weight', '500')};
                 line-height: 1.6;
                 letter-spacing: 0.0075em;
             }
@@ -141,11 +141,11 @@ export class Typography extends HTMLElement {
             /* Button */
             :host([display="button"]) ::slotted(*), :host([display="button"]) {
                 font-family: ${variable('font-family-default')};
-                font-size: ${variable('font-size-sm')}; /* Small font size */
-                font-weight: 500;
+                font-size: ${variable('button-font-size', variable('font-size-sm'))}; /* Small font size */
+                font-weight: ${variable('button-font-weight', '500')};
                 line-height: 1.75;
-                letter-spacing: 0.02857em;
-                text-transform: uppercase;
+                letter-spacing: ${variable('button-letter-spacing', '0.02857em')};
+                text-transform: ${variable('button-text-transform', 'uppercase')};
             }
             
             /* Caption */

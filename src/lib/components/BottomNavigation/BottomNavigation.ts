@@ -20,14 +20,16 @@ export class BottomNavigation extends HTMLElement {
       .bottom-nav {
         width: 100%;
         justify-content: space-evenly;
-        background-color: var(--semantic-background-alternate);
-        border-top: 1px solid var(--semantic-stroke-default);
+        background-color: ${variable('bottom-navigation-background', 'var(--semantic-background-alternate)')};
+        border-top: ${variable('bottom-navigation-border', '1px solid var(--semantic-stroke-default)')};
+        -webkit-backdrop-filter: ${variable('bar-backdrop-filter', 'none')};
+        backdrop-filter: ${variable('bar-backdrop-filter', 'none')};
         color: var(--semantic-text-default);
         box-sizing: border-box;
         position: var(--bottom-nav-position, sticky);
         padding-inline: ${variable('spacing-sm')};
-        padding-top: ${variable('spacing-sm')};
-        padding-bottom: calc(${variable('spacing-sm')} + ${variable('bottom-navigation-offset')});
+        padding-top: ${variable('bottom-navigation-padding', variable('spacing-sm'))};
+        padding-bottom: calc(${variable('bottom-navigation-padding', variable('spacing-sm'))} + ${variable('bottom-navigation-offset')});
         left: 0;
         bottom: 0;
         transition: bottom 0.3s ease-in-out;
