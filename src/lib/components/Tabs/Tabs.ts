@@ -12,6 +12,19 @@ export class Tabs extends HTMLElement {
       :host {
         width: 100%;
       }
+
+      :host([variant="underlined"]) {
+        --${getPrefix()}-tabs-background: none;
+        --${getPrefix()}-tabs-border: 1px solid var(--semantic-stroke-default);
+        --${getPrefix()}-tabs-radius: 0;
+        --${getPrefix()}-tabs-margin: 0;
+        --${getPrefix()}-tabs-padding: 0;
+        --${getPrefix()}-tab-indicator-inset: 0;
+        --${getPrefix()}-tab-indicator-height: 3px;
+        --${getPrefix()}-tab-indicator-radius: 3px 3px 0 0;
+        --${getPrefix()}-tab-indicator-shadow: none;
+        --${getPrefix()}-tab-indicator-background: var(--semantic-stroke-highlight);
+      }
     `;
         shadow.appendChild(style);
         const slot = document.createElement('slot');

@@ -371,7 +371,53 @@
 
                                 <x-block>
                                     <x-box margin-inline="small" stretch-horizontal>
+                                        <x-typography display="subtitle2">
+                                            <p>Default</p>
+                                        </x-typography>
                                         <x-tabs selected="tab1">
+                                            <x-tab-buttons>
+                                                <x-tab-button name="tab1">
+                                                    <x-typography display="button">Tab 1</x-typography>
+                                                </x-tab-button>
+                                                <x-tab-button name="tab2">
+                                                    <x-typography display="button">Tab 2</x-typography>
+                                                </x-tab-button>
+                                                <x-tab-button name="tab3">
+                                                    <x-typography display="button">Tab 3</x-typography>
+                                                </x-tab-button>
+                                            </x-tab-buttons>
+
+                                            <x-tab-panels>
+                                                <x-box margin-inline="small" margin-block="small">
+                                                    <x-tab-panel name="tab1">
+                                                        <x-typography display="body1">
+                                                            Content for Tab 1
+                                                        </x-typography>
+                                                    </x-tab-panel>
+
+                                                    <x-tab-panel name="tab2">
+                                                        <x-typography display="body1">
+                                                            Content for Tab 2
+                                                        </x-typography>
+                                                    </x-tab-panel>
+
+                                                    <x-tab-panel name="tab3">
+                                                        <x-typography display="body1">
+                                                            Content for Tab 3
+                                                        </x-typography>
+                                                    </x-tab-panel>
+                                                </x-box>
+                                            </x-tab-panels>
+                                        </x-tabs>
+                                    </x-box>
+                                </x-block>
+
+                                <x-block>
+                                    <x-box margin-inline="small" stretch-horizontal>
+                                        <x-typography display="subtitle2">
+                                            <p>Underlined</p>
+                                        </x-typography>
+                                        <x-tabs selected="tab1" variant="underlined">
                                             <x-tab-buttons>
                                                 <x-tab-button name="tab1">
                                                     <x-typography display="button">Tab 1</x-typography>
